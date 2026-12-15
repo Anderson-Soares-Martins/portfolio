@@ -4,14 +4,27 @@ import { site } from "../../content/site";
 
 export const prerender = false;
 
+const LIMITS = { name: 200, email: 320, message: 5000 };
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const json = (message: string, status: number) =>
+  new Response(JSON.stringify({ message }), { status, headers: { "Content-Type": "application/json" } });
+
+const clean = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+
 export const POST: APIRoute = async ({ request }) => {
   const body = await request.json().catch(() => null);
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const email = typeof body?.email === "string" ? body.email.trim() : "";
-  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const name = clean(body?.name, LIMITS.name);
+  const email = clean(body?.email, LIMITS.email);
+  const message = clean(body?.message, LIMITS.message);
 
-  if (!name || !email || !message) {
-    return new Response(JSON.stringify({ message: "Missing fields" }), { status: 400 });
+  if (!name || !message || !EMAIL_PATTERN.test(email)) {
+    return json("Missing or invalid fields", 400);
+  }
+
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    console.error("contact form error: EMAIL_USER or EMAIL_PASS is not set");
+    return json("Email delivery is not configured", 503);
   }
 
   const transporter = nodemailer.createTransport({
@@ -27,12 +40,12 @@ export const POST: APIRoute = async ({ request }) => {
       from: process.env.EMAIL_USER,
       replyTo: email,
       to: site.email,
-      subject: `Portfolio contact — ${name}`,
-      text: `${message}\n\n— ${name} (${email})`
+      subject: `Portfolio contact: ${name}`,
+      text: `${message}\n\n${name} (${email})`
     });
-    return new Response(JSON.stringify({ message: "Email sent successfully" }), { status: 200 });
+    return json("Email sent successfully", 200);
   } catch (error) {
     console.error("contact form error", error);
-    return new Response(JSON.stringify({ message: "Failed to send email" }), { status: 500 });
+    return json("Failed to send email", 500);
   }
 };

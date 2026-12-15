@@ -1,0 +1,533 @@
+---
+import { Image, getImage } from "astro:assets";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import QueueDemo from "./QueueDemo.astro";
+import OfflineDemo from "./OfflineDemo.astro";
+import PipelineDemo from "./PipelineDemo.astro";
+import ExperimentsDemo from "./ExperimentsDemo.astro";
+import DuckDemo from "./DuckDemo.astro";
+import { adjacentCases, caseUi, cases, type CaseSlug } from "../content/cases";
+import type { Locale } from "../content/site";
+
+interface Props {
+  slug: CaseSlug;
+}
+
+const { slug } = Astro.props;
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const c = cases[locale][slug];
+const t = caseUi[locale];
+const { previous, next } = adjacentCases(slug);
+const caseHref = (target: CaseSlug) => getRelativeLocaleUrl(locale, `cases/${target}`);
+const workHref = `${getRelativeLocaleUrl(locale, "/")}#projects`;
+
+const sections = [
+  { id: "context", label: t.context },
+  { id: "role", label: t.participation },
+  { id: "decisions", label: t.decisions },
+  { id: "outcome", label: t.outcome }
+];
+
+const coverFull = c.cover ? await getImage({ src: c.cover.image, width: 2000, format: "webp" }) : null;
+
+const verdictLabel = {
+  pt: { pass: "Passou", fail: "Não passou", open: "Não conclusivo" },
+  en: { pass: "Met", fail: "Not met", open: "Inconclusive" }
+}[locale];
+const scoreHeaders = locale === "pt" ? { goal: "Meta", result: "Resultado", verdict: "Situação" } : { goal: "Goal", result: "Result", verdict: "Status" };
+const enlargeLabel = locale === "pt" ? "Ampliar imagem" : "Enlarge image";
+const closeLabel = locale === "pt" ? "Fechar" : "Close";
+
+const statusGroups = c.status
+  ? [
+      { key: "production", label: t.statusProduction, items: c.status.production },
+      { key: "implemented", label: t.statusImplemented, items: c.status.implemented },
+      { key: "planned", label: t.statusPlanned, items: c.status.planned }
+    ]
+  : [];
+---
+
+<BaseLayout title={t.pageTitle(c.name)} description={c.lede}>
+  <Header />
+  <div class="read-progress" aria-hidden="true"></div>
+  <main id="main" class="flex-1">
+    <div class="case-hero band" data-dust-host>
+      <div class="case-hero-glow" aria-hidden="true"></div>
+      <canvas class="dust-canvas" data-dust aria-hidden="true"></canvas>
+      <div class:list={["container-page relative pt-10 sm:pt-14", c.cover ? "pb-28 sm:pb-36" : "pb-14"]}>
+        <nav aria-label={t.breadcrumb}>
+          <ol class="flex flex-wrap items-center gap-2 text-small text-ink-2">
+            <li><a href={workHref} class="link">{t.breadcrumb}</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-ink">{c.name}</li>
+          </ol>
+        </nav>
+
+        {c.kind && <p class="eyebrow mt-8">{c.kind}</p>}
+        <h1 class:list={["type-display", c.kind ? "mt-3" : "mt-6"]} transition:name={`case-title-${slug}`} data-dust-quiet>{c.name}</h1>
+        <p class="type-lede mt-6 max-w-[44ch] text-ink-2" data-dust-quiet>{c.lede}</p>
+
+        <dl class="case-facts mt-10 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-4" data-dust-quiet>
+          {
+            c.facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        {
+          c.links && c.links.length > 0 && (
+            <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-small font-semibold">
+              {c.links.map((link) => (
+                <li>
+                  <a href={link.href} class="link" rel="noopener noreferrer" target="_blank">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      c.cover && coverFull && (
+        <figure class="container-page case-cover">
+          <a href={coverFull.src} class="cover-link" data-lightbox-trigger data-caption={c.cover.caption} data-alt={c.cover.alt} aria-label={`${enlargeLabel}: ${c.cover.caption}`}>
+            <Image src={c.cover.image} alt={c.cover.alt} width={1600} sizes="(min-width: 78rem) 72rem, 100vw" class="cover-img" />
+          </a>
+          <figcaption class="mt-3 text-small text-ink-2">{c.cover.caption}</figcaption>
+        </figure>
+      )
+    }
+
+    <div class="container-page mt-14 grid gap-10 pb-20 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-16 sm:mt-20">
+      <aside class="hidden lg:block">
+        <nav aria-label={t.onThisPage} class="sticky top-24">
+          <p class="text-small font-semibold">{t.onThisPage}</p>
+          <ul class="mt-3 grid gap-1 border-l border-rule">
+            {
+              sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`} data-toc-link={section.id} class="toc-link">
+                    {section.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </aside>
+
+      <article class="case-article min-w-0 max-w-[46rem]">
+        <section id="context" aria-labelledby="context-heading" data-toc-section>
+          <h2 id="context-heading" class="case-h2" data-reveal="heading">{t.context}</h2>
+          {c.context.map((p) => <p>{p}</p>)}
+        </section>
+
+        <section id="role" aria-labelledby="role-heading" data-toc-section>
+          <h2 id="role-heading" class="case-h2" data-reveal="heading">{t.participation}</h2>
+          {c.participation.map((p) => <p>{p}</p>)}
+        </section>
+
+        <section id="decisions" aria-labelledby="decisions-heading" data-toc-section>
+          <h2 id="decisions-heading" class="case-h2" data-reveal="heading">{t.decisions}</h2>
+          <div class="grid gap-10" data-reveal-group>
+            {
+              c.decisions.map((decision) => (
+                <div class="decision">
+                  <h3 class="decision-title">{decision.title}</h3>
+                  <p>{decision.body}</p>
+                  {decision.demo === "queue" && <QueueDemo />}
+                  {decision.demo === "offline" && <OfflineDemo />}
+                  {decision.demo === "pipeline" && <PipelineDemo />}
+                  {decision.demo === "experiments" && <ExperimentsDemo />}
+                  {decision.demo === "duck" && <DuckDemo />}
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section id="outcome" aria-labelledby="outcome-heading" data-toc-section>
+          <h2 id="outcome-heading" class="case-h2" data-reveal="heading">{t.outcome}</h2>
+
+          {
+            statusGroups.length > 0 && (
+              <>
+                <div class="grid gap-8 md:grid-cols-3">
+                  {statusGroups.map((group) => (
+                    <div>
+                      <h3 class="flex items-center gap-2 font-bold">
+                        <span class="status-mark" data-status={group.key} aria-hidden="true" />
+                        {group.label}
+                      </h3>
+                      <ul class="status-list mt-3">
+                        {group.items.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <p class="mt-6 text-small text-ink-2">{c.status?.note}</p>
+              </>
+            )
+          }
+
+          {
+            c.delivery.length > 0 && (
+              <>
+                <h3 class="font-bold">{t.delivered}</h3>
+                <ul class="status-list mt-3">
+                  {c.delivery.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </>
+            )
+          }
+
+          {
+            c.scorecard && (
+              <div class="mt-10">
+                <h3 class="font-bold">{c.scorecard.heading}</h3>
+                <div class="score-wrap mt-4">
+                  <table class="score">
+                    <thead>
+                      <tr>
+                        <th scope="col">{scoreHeaders.goal}</th>
+                        <th scope="col">{scoreHeaders.result}</th>
+                        <th scope="col">{scoreHeaders.verdict}</th>
+                      </tr>
+                    </thead>
+                    <tbody data-reveal-group>
+                      {c.scorecard.rows.map((row) => (
+                        <tr data-verdict={row.verdict}>
+                          <th scope="row">{row.goal}</th>
+                          <td>{row.result}</td>
+                          <td>
+                            <span class="verdict">
+                              <span class="verdict-mark" aria-hidden="true" />
+                              {verdictLabel[row.verdict]}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p class="mt-3 text-small text-ink-2">{c.scorecard.note}</p>
+              </div>
+            )
+          }
+
+          <h3 class="mt-10 font-bold">{t.results}</h3>
+          <ul class="status-list mt-3">
+            {c.results.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+      </article>
+    </div>
+
+    <dialog data-lightbox class="lightbox" aria-labelledby="lightbox-caption">
+      <figure class="flex max-h-full flex-col gap-3">
+        <img data-lightbox-img src="" alt="" class="lightbox-img" />
+        <figcaption id="lightbox-caption" data-lightbox-caption class="text-small text-ink-2"></figcaption>
+      </figure>
+      <button type="button" data-lightbox-close class="btn btn-secondary mt-3">{closeLabel}</button>
+    </dialog>
+
+    <nav aria-label={t.allWork} class="border-t border-rule">
+      <div class="container-page grid sm:grid-cols-2">
+        {
+          previous ? (
+            <a href={caseHref(previous)} class="pager-link">
+              <span class="text-small text-ink-2">{t.previous}</span>
+              <span class="type-title">{cases[locale][previous].name}</span>
+            </a>
+          ) : (
+            <a href={workHref} class="pager-link">
+              <span class="text-small text-ink-2">{t.breadcrumb}</span>
+              <span class="type-title">{t.allWork}</span>
+            </a>
+          )
+        }
+        {
+          next ? (
+            <a href={caseHref(next)} class="pager-link sm:items-end sm:text-right">
+              <span class="text-small text-ink-2">{t.next}</span>
+              <span class="type-title">{cases[locale][next].name}</span>
+            </a>
+          ) : (
+            <a href={workHref} class="pager-link sm:items-end sm:text-right">
+              <span class="text-small text-ink-2">{t.breadcrumb}</span>
+              <span class="type-title">{t.allWork}</span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .case-facts > div {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--color-rule-strong);
+  }
+
+  .case-facts dt {
+    font-size: 0.9rem;
+    color: var(--color-ink-2);
+  }
+
+  .case-facts dd {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .case-article > section + section {
+    margin-top: 4.5rem;
+  }
+
+  .case-article p {
+    max-width: 65ch;
+  }
+
+  .case-article section > p + p,
+  .decision > p {
+    margin-top: 0.9rem;
+  }
+
+  .case-article section > .case-h2 + p {
+    margin-top: 0;
+  }
+
+  .decision > p {
+    color: var(--color-ink-2);
+  }
+
+  .decision-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2rem);
+    line-height: 1.08;
+  }
+
+  .case-h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem);
+    line-height: 1;
+    margin-bottom: 1.25rem;
+  }
+
+  .case-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(100deg, #16181b 0%, #191715 45%, #261a12 100%);
+  }
+
+  .case-hero-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 45% 70% at 88% 75%, rgb(214 140 86 / 0.3), transparent 70%);
+    pointer-events: none;
+  }
+
+  .case-cover {
+    position: relative;
+    margin-top: -5.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .case-cover {
+      margin-top: -7rem;
+    }
+  }
+
+  .cover-link {
+    display: block;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  }
+
+  .cover-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .score-wrap {
+    overflow-x: auto;
+  }
+
+  .score {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .score th,
+  .score td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-top: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  .score thead th {
+    border-top: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-ink-2);
+  }
+
+  .score tbody th {
+    font-weight: 600;
+  }
+
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .verdict-mark {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+  }
+
+  [data-verdict="pass"] .verdict {
+    color: var(--color-signal);
+  }
+
+  [data-verdict="pass"] .verdict-mark {
+    background: currentColor;
+  }
+
+  [data-verdict="fail"] .verdict {
+    color: var(--color-danger);
+  }
+
+  [data-verdict="open"] .verdict {
+    color: var(--color-ink-2);
+  }
+
+  [data-verdict="open"] .verdict-mark {
+    border-style: dashed;
+  }
+
+  .lightbox {
+    width: min(92vw, 80rem);
+    max-height: 92svh;
+    margin: auto;
+    padding: 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.75rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .lightbox::backdrop {
+    background: var(--color-shade);
+  }
+
+  .lightbox-img {
+    width: 100%;
+    height: auto;
+    max-height: calc(92svh - 8rem);
+    object-fit: contain;
+    border-radius: 0.4rem;
+  }
+
+  .status-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .status-list li {
+    position: relative;
+    padding-left: 1.1rem;
+    line-height: 1.45;
+  }
+
+  .status-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.45rem;
+    height: 1px;
+    background: var(--color-ink-2);
+  }
+
+  .toc-link {
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    border-left: 2px solid transparent;
+    font-size: 0.95rem;
+    color: var(--color-ink-2);
+    transition: color 160ms var(--ease-out-quart), border-color 160ms var(--ease-out-quart);
+  }
+
+  .toc-link:hover {
+    color: var(--color-ink);
+  }
+
+  .toc-link[data-active] {
+    color: var(--color-ink);
+    border-left-color: var(--color-signal);
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-block: 2.25rem;
+    transition: color 160ms var(--ease-out-quart);
+  }
+
+  .pager-link + .pager-link {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 640px) {
+    .pager-link + .pager-link {
+      border-top: 0;
+      border-left: 1px solid var(--color-rule);
+      padding-left: 2rem;
+    }
+  }
+
+  .pager-link:hover .type-title {
+    color: var(--color-signal);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-link,
+    .pager-link {
+      transition: none;
+    }
+  }
+</style>

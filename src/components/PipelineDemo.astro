@@ -1,0 +1,158 @@
+---
+import { pipelineDemo } from "../content/demos";
+import type { Locale } from "../content/site";
+
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const t = pipelineDemo[locale];
+---
+
+<figure class="pipeline" data-pipeline-demo data-copy={JSON.stringify(t)} data-locale={locale === "pt" ? "pt-BR" : "en"}>
+  <div class="pipeline-head">
+    <p class="font-bold">{t.title}</p>
+    <div class="js-only flex flex-wrap gap-2">
+      <button type="button" class="btn btn-secondary pipeline-btn" data-pipe-run>{t.start}</button>
+      <button type="button" class="btn btn-secondary pipeline-btn" data-pipe-db aria-pressed="false">{t.dbDown}</button>
+    </div>
+  </div>
+
+  <div class="pipeline-flow">
+    <div class="pipe-node pipe-source">
+      <p class="pipe-label">{t.incoming}</p>
+      <p class="pipe-number" data-pipe-in>0</p>
+    </div>
+
+    <div class="pipe-branches">
+      <div class="pipe-node pipe-map">
+        <p class="pipe-label">{t.mapLabel}</p>
+        <p class="text-small text-ink-2">{t.mapBody}</p>
+        <p class="mt-2"><span class="pipe-number" data-pipe-map>0</span> <span class="text-small text-ink-2">{t.delivered}</span></p>
+      </div>
+
+      <div class="pipe-node pipe-history" data-db-state="up">
+        <p class="pipe-label">{t.historyLabel}</p>
+        <p class="text-small text-ink-2">{t.historyBody}</p>
+        <p class="pipe-db-status text-small font-semibold" data-pipe-db-status>
+          <span class="pipe-dot" aria-hidden="true"></span>
+          <span data-pipe-db-label>{t.dbOnline}</span>
+        </p>
+        <p class="mt-2"><span class="pipe-number" data-pipe-written>0</span> <span class="text-small text-ink-2">{t.written}</span></p>
+        <p><span class="pipe-number pipe-queued" data-pipe-queued>0</span> <span class="text-small text-ink-2">{t.queued}</span></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-pipe-live></p>
+  <figcaption class="mt-4 text-small text-ink-2">{t.caption}</figcaption>
+</figure>
+
+<style>
+  .pipeline {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.75rem;
+    background: var(--color-paper-2);
+  }
+
+  .pipeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .pipeline-btn {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .pipeline-btn[aria-pressed="true"] {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
+  .pipeline-flow {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .pipeline-flow {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 2fr);
+      align-items: center;
+    }
+  }
+
+  .pipe-branches {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .pipe-node {
+    position: relative;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.6rem;
+    background: var(--color-paper);
+  }
+
+  .pipe-label {
+    font-weight: 700;
+  }
+
+  .pipe-number {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pipe-source .pipe-number {
+    font-size: 2.4rem;
+  }
+
+  .pipe-map {
+    border-left: 3px solid var(--color-signal);
+  }
+
+  .pipe-history {
+    border-left: 3px solid var(--color-progress);
+    transition: border-color 200ms var(--ease-out-quart);
+  }
+
+  .pipe-history[data-db-state="down"] {
+    border-left-color: var(--color-danger);
+  }
+
+  .pipe-db-status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+
+  .pipe-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--color-progress);
+  }
+
+  .pipe-history[data-db-state="down"] .pipe-dot {
+    background: transparent;
+    border: 1.5px solid var(--color-danger);
+  }
+
+  .pipe-history[data-db-state="down"] .pipe-queued {
+    color: var(--color-danger);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pipe-history {
+      transition: none;
+    }
+  }
+</style>

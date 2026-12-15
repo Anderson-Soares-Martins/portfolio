@@ -1,0 +1,197 @@
+---
+import { queueDemo, queueTimeline } from "../content/demos";
+import type { Locale } from "../content/site";
+
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const t = queueDemo[locale];
+const finalStates = queueTimeline[queueTimeline.length - 1];
+const total = t.steps.length;
+---
+
+<figure
+  class="demo"
+  data-queue-demo
+  data-timeline={JSON.stringify(queueTimeline)}
+  data-states={JSON.stringify(t.states)}
+  data-step-label={t.stepLabel}
+  data-of={t.of}
+  data-next={t.next}
+  data-restart={t.restart}
+  aria-labelledby="queue-demo-title"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <p id="queue-demo-title" class="text-lg font-bold [font-stretch:88%]">{t.title}</p>
+    <p class="js-only text-small text-ink-2" data-queue-counter>{t.stepLabel} 1 {t.of} {total}</p>
+  </div>
+
+  <div class="mt-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-8">
+    <ol class="demo-steps">
+      {t.steps.map((step, i) => <li data-step={i}>{step}</li>)}
+    </ol>
+
+    <table class="demo-table">
+      <thead>
+        <tr>
+          <th scope="col">{t.columns.item}</th>
+          <th scope="col">{t.columns.state}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          t.rows.map((row, i) => (
+            <tr data-row={i} data-state={finalStates[i]}>
+              <th scope="row">{row}</th>
+              <td>
+                <span class="state-chip" data-chip={finalStates[i]}>
+                  {t.states[finalStates[i] as keyof typeof t.states]}
+                </span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="js-only mt-6 flex flex-wrap gap-3">
+    <button type="button" class="btn btn-secondary" data-queue-prev disabled>{t.previous}</button>
+    <button type="button" class="btn btn-primary" data-queue-next>{t.next}</button>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-queue-live></p>
+  <figcaption class="mt-5 text-small text-ink-2">{t.caption}</figcaption>
+</figure>
+
+<style>
+  .demo {
+    margin-top: 1.75rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-rule);
+  }
+
+  .demo-steps {
+    display: grid;
+    gap: 0.6rem;
+    counter-reset: demo;
+  }
+
+  .demo-steps li {
+    counter-increment: demo;
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    gap: 0.5rem;
+    font-size: 0.975rem;
+    line-height: 1.45;
+    transition: color 160ms var(--ease-out-quart);
+  }
+
+  .demo-steps li::before {
+    content: counter(demo);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-2);
+  }
+
+  :global(html.js) .demo-steps li {
+    color: var(--color-ink-2);
+  }
+
+  :global(html.js) .demo-steps li[aria-current="step"] {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  :global(html.js) .demo-steps li[aria-current="step"]::before {
+    color: var(--color-signal);
+  }
+
+  .demo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    align-self: start;
+  }
+
+  .demo-table thead th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+
+  .demo-table tbody th {
+    text-align: left;
+    font-weight: 500;
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .demo-table td {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .demo-table tr[data-state="hidden"] {
+    display: none;
+  }
+
+  .state-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .state-chip::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    border: 1.5px solid currentColor;
+  }
+
+  .state-chip[data-chip="pending"] {
+    color: var(--color-ink-2);
+  }
+
+  .state-chip[data-chip="dropped"] {
+    color: var(--color-ink-2);
+    text-decoration: line-through;
+  }
+
+  .state-chip[data-chip="dropped"]::before {
+    border-style: dashed;
+  }
+
+  .state-chip[data-chip="workerA"],
+  .state-chip[data-chip="workerB"] {
+    color: var(--color-progress);
+  }
+
+  .state-chip[data-chip="workerA"]::before,
+  .state-chip[data-chip="workerB"]::before {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+
+  .state-chip[data-chip="failed"] {
+    color: var(--color-danger);
+  }
+
+  .state-chip[data-chip="sent"] {
+    color: var(--color-signal);
+  }
+
+  .state-chip[data-chip="sent"]::before {
+    background: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-steps li {
+      transition: none;
+    }
+  }
+</style>
