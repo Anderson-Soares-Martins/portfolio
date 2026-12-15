@@ -15,14 +15,13 @@
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.3",
+    "@fontsource/instrument-serif": "^5.3.1",
     "astro": "^7.1.4",
     "nodemailer": "^6.9.15"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource-variable/archivo": "5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/nodemailer": "^6.4.16",
     "sharp": "^0.35.3",

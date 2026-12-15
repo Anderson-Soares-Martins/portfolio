@@ -1,49 +1,36 @@
 ---
 import { Image } from "astro:assets";
-import SectionHeading from "../SectionHeading.astro";
-import { about } from "../../content/about";
+import { about } from "../../content/home";
+import type { Locale } from "../../content/site";
 import profilePhoto from "../../assets/photo-perfil.png";
 
-const locale = (Astro.currentLocale ?? "pt") as "pt" | "en";
+const locale = (Astro.currentLocale ?? "pt") as Locale;
 const t = about[locale];
 ---
 
-<section id="about" class="scroll-mt-20 py-24 sm:py-32">
-  <div class="container-page grid gap-16 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+<section id="about" aria-labelledby="about-heading" class="border-t border-rule py-16 sm:py-24">
+  <div class="container-page grid gap-12 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
+    <Image
+      src={profilePhoto}
+      alt={t.photoAlt}
+      width={404}
+      height={606}
+      class="aspect-[2/3] w-full max-w-[18rem] rounded-lg object-cover md:max-w-none"
+      data-reveal
+    />
+
     <div>
-      <SectionHeading index="01" eyebrow={t.eyebrow} heading={t.heading} />
-
-      <div class="mt-8 space-y-5">
-        {
-          t.paragraphs.map((p, i) => (
-            <p
-              class="reveal max-w-2xl text-base leading-relaxed text-ink-dim sm:text-lg"
-              style={i === 0 ? "color: var(--color-ink)" : undefined}
-            >
-              {p}
-            </p>
-          ))
-        }
-      </div>
-    </div>
-
-    <div class="reveal lg:sticky lg:top-28">
-      <div class="spotlight group rounded-2xl p-3">
-        <Image
-          src={profilePhoto}
-          alt="Anderson Soares Martins"
-          width={480}
-          height={600}
-          class="img-duotone aspect-[4/5] w-full rounded-xl object-cover"
-        />
+      <h2 id="about-heading" class="type-section" data-reveal="heading">{t.heading}</h2>
+      <div class="prose-measure mt-6 space-y-4" data-reveal>
+        {t.paragraphs.map((p, i) => <p class:list={[i === 0 ? "text-ink" : "text-ink-2"]}>{p}</p>)}
       </div>
 
-      <dl class="mt-6 divide-y divide-line/60 border-y border-line/60">
+      <dl class="mt-10 grid max-w-[65ch] gap-0 border-b border-rule" data-reveal-group>
         {
-          t.facts.map((fact) => (
-            <div class="flex items-center justify-between gap-4 py-3 font-mono text-xs sm:text-sm">
-              <dt class="text-ink-dim">{fact.label}</dt>
-              <dd class="text-right text-ink">{fact.value}</dd>
+          t.facts.map((fact, i) => (
+            <div id={i === t.facts.length - 1 ? "stack" : undefined} class="grid gap-1 border-t border-rule py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+              <dt class="font-semibold">{fact.label}</dt>
+              <dd class="text-ink-2">{fact.value}</dd>
             </div>
           ))
         }

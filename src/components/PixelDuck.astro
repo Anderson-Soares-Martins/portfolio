@@ -1,0 +1,40 @@
+---
+interface Props {
+  class?: string;
+}
+
+const grid = [
+  "................",
+  "......AAAA......",
+  ".....AWWWWA.....",
+  "....AWWWWWWA....",
+  "....AWWWWKWA....",
+  "....AWWWWWWAOOA.",
+  "....AWWWWWWOOOOA",
+  ".AA.AWWWWWWAAAA.",
+  "AWWAAWWWWWWWA...",
+  "AWWWWWWWWWWWWA..",
+  "AWWSWWWWWWWWWA..",
+  ".AWSSWWWWWWWSA..",
+  "..AWSSSSSSSSA...",
+  "...AAAAAAAAA....",
+  ".....OO..OO.....",
+  "....OOO.OOO....."
+];
+
+const palette: Record<string, string> = {
+  A: "#2b2420",
+  W: "#fbf6ec",
+  S: "#d9ccb7",
+  K: "#1a1512",
+  O: "#e07b39"
+};
+
+const pixels = grid.flatMap((row, y) =>
+  [...row].flatMap((cell, x) => (palette[cell] ? [{ x, y, fill: palette[cell] }] : []))
+);
+---
+
+<svg class={Astro.props.class} viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  {pixels.map((p) => <rect x={p.x} y={p.y} width="1.02" height="1.02" fill={p.fill} />)}
+</svg>

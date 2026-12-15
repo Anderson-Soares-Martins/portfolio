@@ -1,120 +1,212 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { nav, misc } from "../content/site";
+import { nav, ui, site, type Locale } from "../content/site";
 
-const locale = (Astro.currentLocale ?? "pt") as "pt" | "en";
-const t = nav[locale];
-const m = misc[locale];
-const otherLocale = locale === "pt" ? "en" : "pt";
-const switchHref = getRelativeLocaleUrl(otherLocale, "/");
+interface Props {
+  switchHref?: string;
+}
+
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const items = nav[locale];
+const m = ui[locale];
+const otherLocale: Locale = locale === "pt" ? "en" : "pt";
+const homeHref = getRelativeLocaleUrl(locale, "/");
+const pathWithoutLocale = Astro.url.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+const switchHref =
+  Astro.props.switchHref ?? getRelativeLocaleUrl(otherLocale, pathWithoutLocale === "/" ? "/" : pathWithoutLocale.replace(/^\//, ""));
+const isHome = Astro.url.pathname === homeHref || Astro.url.pathname === homeHref.replace(/\/$/, "");
+const sectionHref = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
 ---
 
-<header class="sticky top-0 z-50 border-b border-line/60 bg-canvas/75 backdrop-blur-md">
-  <div class="container-page flex h-16 items-center justify-between sm:h-20">
-    <a href={getRelativeLocaleUrl(locale, "/")} class="group flex items-center gap-1 font-mono text-sm">
-      <span class="text-amber transition-transform duration-300 group-hover:-translate-y-0.5">~/</span>
-      <span class="text-ink">anderson</span>
+<header class="site-header sticky top-0 z-[300] border-b border-rule bg-paper/90 backdrop-blur-md">
+  <div class="container-page flex h-16 items-center justify-between gap-3 sm:gap-6">
+    <a href={homeHref} class="wordmark shrink-0" aria-label={`${site.name}, ${m.home}`}>
+      <span class="hidden sm:inline">{site.name}</span>
+      <span class="sm:hidden">Anderson S. Martins</span>
     </a>
 
-    <nav class="hidden items-center gap-8 md:flex">
-      {
-        t.map((item, i) => (
-          <a
-            href={item.href}
-            data-nav-link
-            class="link-underline font-mono text-[0.8rem] uppercase tracking-wider text-ink-dim transition-colors duration-200 hover:text-ink data-active:text-amber"
-          >
-            <sup class="mr-0.5 text-[0.6rem] text-amber/70">0{i + 1}</sup>
-            {item.label}
-          </a>
-        ))
-      }
+    <nav aria-label={m.primaryNav} class="hidden lg:block">
+      <ul class="flex items-center gap-7">
+        {
+          items.map((item) => (
+            <li>
+              <a href={sectionHref(item.id)} data-nav-link={item.id} class="nav-link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
 
-    <div class="flex items-center gap-2">
-      <a
-        href={switchHref}
-        class="hidden rounded-md border border-line px-3 py-1.5 font-mono text-xs text-ink-dim transition-colors duration-200 hover:border-amber hover:text-amber sm:inline-flex"
-      >
+    <div class="flex items-center gap-1 sm:gap-2">
+      <a href={switchHref} lang={otherLocale === "en" ? "en" : "pt-BR"} class="icon-btn px-3 text-sm font-semibold" aria-label={m.langSwitchLabel} data-astro-reload>
         {m.langSwitch}
       </a>
 
-      <button
-        type="button"
-        data-theme-toggle
-        aria-label={m.themeToggle}
-        class="theme-btn grid h-9 w-9 place-items-center rounded-md border border-line text-ink-dim transition-colors duration-200 hover:border-amber hover:text-amber"
-      >
-        <svg class="icon-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="12" cy="12" r="4.2" />
-          <path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" stroke-linecap="round" />
+      <button type="button" data-theme-toggle class="icon-btn w-11" aria-label={m.themeToggle}>
+        <svg class="icon-sun h-[1.1rem] w-[1.1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" stroke-linecap="round"></path>
         </svg>
-        <svg class="icon-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" stroke-linejoin="round" />
+        <svg class="icon-moon h-[1.1rem] w-[1.1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" stroke-linejoin="round"></path>
         </svg>
       </button>
 
       <button
         type="button"
         data-menu-toggle
+        data-label-open={m.menuOpen}
+        data-label-close={m.menuClose}
         aria-label={m.menuOpen}
         aria-expanded="false"
-        class="grid h-9 w-9 place-items-center rounded-md border border-line text-ink md:hidden"
+        aria-controls="mobile-menu"
+        class="icon-btn w-11 lg:hidden"
       >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+        <svg class="h-[1.1rem] w-[1.1rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path class="menu-line-a" d="M4 8h16" stroke-linecap="round"></path>
+          <path class="menu-line-b" d="M4 16h16" stroke-linecap="round"></path>
         </svg>
       </button>
     </div>
   </div>
 
-  <div
-    data-menu-panel
-    data-open="false"
-    class="menu-panel fixed inset-x-0 top-16 z-40 border-b border-line bg-canvas/98 backdrop-blur-md md:hidden sm:top-20"
-  >
-    <nav class="container-page flex flex-col gap-1 py-6">
-      {
-        t.map((item, i) => (
-          <a
-            href={item.href}
-            class="rounded-lg px-3 py-3 font-mono text-sm uppercase tracking-wider text-ink-dim transition-colors duration-200 hover:bg-surface hover:text-amber"
-          >
-            <sup class="mr-1 text-[0.65rem] text-amber/70">0{i + 1}</sup>
-            {item.label}
-          </a>
-        ))
-      }
-      <a
-        href={switchHref}
-        class="mt-2 rounded-lg border border-line px-3 py-3 text-center font-mono text-sm text-ink-dim"
-      >
-        {m.langSwitch}
-      </a>
+  <div id="mobile-menu" data-menu-panel hidden class="border-t border-rule bg-paper lg:hidden">
+    <nav aria-label={m.primaryNav} class="container-page py-3">
+      <ul>
+        {
+          items.map((item) => (
+            <li>
+              <a href={sectionHref(item.id)} class="mobile-link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
   </div>
 </header>
 
 <style>
-  .menu-panel {
-    transform: translateY(-0.5rem);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-  }
-  .menu-panel[data-open="true"] {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: auto;
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.5rem);
+    line-height: 1;
+    letter-spacing: -0.005em;
   }
 
-  .theme-btn .icon-moon {
+  .nav-link {
+    position: relative;
+    font-size: 0.95rem;
+    color: var(--color-ink-2);
+    transition: color 160ms var(--ease-out-quart);
+  }
+
+  .nav-link:hover,
+  .nav-link[data-active] {
+    color: var(--color-ink);
+  }
+
+  .nav-link[data-active]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.35rem;
+    height: 2px;
+    background: var(--color-signal);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    border-radius: 0.5rem;
+    color: var(--color-ink-2);
+    transition: color 160ms var(--ease-out-quart), background-color 160ms var(--ease-out-quart);
+  }
+
+  .icon-btn:hover {
+    color: var(--color-ink);
+    background: var(--color-paper-2);
+  }
+
+  @media (max-width: 22.4rem) {
+    .icon-btn {
+      min-width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    [data-theme-toggle],
+    [data-menu-toggle] {
+      width: 2.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    [data-menu-toggle] {
+      display: none;
+    }
+  }
+
+  .menu-line-a,
+  .menu-line-b {
+    transform-origin: 12px 12px;
+    transition: transform 180ms var(--ease-out-quart);
+  }
+
+  [aria-expanded="true"] .menu-line-a {
+    transform: rotate(45deg) translateY(4px);
+  }
+
+  [aria-expanded="true"] .menu-line-b {
+    transform: rotate(-45deg) translateY(-4px);
+  }
+
+  .icon-moon {
     display: none;
   }
-  :global(html.light) .theme-btn .icon-sun {
+
+  :global(:root[data-theme="dark"]) .icon-sun {
     display: none;
   }
-  :global(html.light) .theme-btn .icon-moon {
+
+  :global(:root[data-theme="dark"]) .icon-moon {
     display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .icon-sun {
+      display: none;
+    }
+
+    :global(:root:not([data-theme="light"])) .icon-moon {
+      display: block;
+    }
+  }
+
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  li:last-child .mobile-link {
+    border-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link,
+    .icon-btn,
+    .menu-line-a,
+    .menu-line-b {
+      transition: none;
+    }
   }
 </style>

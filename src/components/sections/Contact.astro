@@ -1,84 +1,86 @@
 ---
-import SectionHeading from "../SectionHeading.astro";
-import { contact } from "../../content/contact";
-import { site } from "../../content/site";
+import { contact } from "../../content/home";
+import { site, type Locale } from "../../content/site";
 
-const locale = (Astro.currentLocale ?? "pt") as "pt" | "en";
+const locale = (Astro.currentLocale ?? "pt") as Locale;
 const t = contact[locale];
 const whatsappHref = `https://wa.me/${site.phone.replace(/\D/g, "")}`;
 ---
 
-<section id="contact" class="scroll-mt-20 py-24 sm:py-32">
-  <div class="container-page grid gap-14 lg:grid-cols-[1.1fr_1fr]">
+<section id="contact" aria-labelledby="contact-heading" class="bg-paper-2 py-16 sm:py-24">
+  <div class="container-page grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
     <div>
-      <SectionHeading index="05" eyebrow={t.eyebrow} heading={t.heading} sub={t.sub} />
+      <h2 id="contact-heading" class="type-section" data-reveal="heading">{t.heading}</h2>
+      <p class="prose-measure mt-4 text-ink-2" data-reveal>{t.sub}</p>
 
-      <form
-        data-contact-form
-        data-sending={t.formSending}
-        data-success={t.formSuccess}
-        data-error={t.formError}
-        class="reveal mt-10 max-w-lg space-y-5"
-      >
-        <div class="space-y-1.5">
-          <label for="name" class="font-mono text-xs uppercase tracking-wider text-ink-dim">{t.formName}</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            class="w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-amber"
-          />
+      <dl class="mt-10 grid gap-0 border-b border-rule" data-reveal-group>
+        <div class="grid gap-1 border-t border-rule py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+          <dt class="font-semibold">{t.emailLabel}</dt>
+          <dd><a href={`mailto:${site.email}`} class="link break-all">{site.email}</a></dd>
         </div>
-        <div class="space-y-1.5">
-          <label for="email" class="font-mono text-xs uppercase tracking-wider text-ink-dim">{t.formEmail}</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            class="w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-amber"
-          />
+        <div class="grid gap-1 border-t border-rule py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+          <dt class="font-semibold">{t.whatsappLabel}</dt>
+          <dd><a href={whatsappHref} class="link" rel="noopener noreferrer" target="_blank">{site.phoneDisplay}</a></dd>
         </div>
-        <div class="space-y-1.5">
-          <label for="message" class="font-mono text-xs uppercase tracking-wider text-ink-dim">{t.formMessage}</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="4"
-            required
-            class="w-full resize-none rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-amber"
-          ></textarea>
+        <div class="grid gap-1 border-t border-rule py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+          <dt class="font-semibold">LinkedIn</dt>
+          <dd><a href={site.linkedin} class="link" rel="noopener noreferrer" target="_blank">anderson-soares-martins</a></dd>
         </div>
+        <div class="grid gap-1 border-t border-rule py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+          <dt class="font-semibold">GitHub</dt>
+          <dd><a href={site.github} class="link" rel="noopener noreferrer" target="_blank">Anderson-Soares-Martins</a></dd>
+        </div>
+      </dl>
 
-        <button type="submit" class="btn btn-primary">
+      <div class="mt-10">
+        <p class="font-semibold">{t.resumeLabel}</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <a href={site.resumePt} class="btn btn-secondary" download hreflang="pt-BR">{t.resumePt}</a>
+          <a href={site.resumeEn} class="btn btn-secondary" download hreflang="en">{t.resumeEn}</a>
+        </div>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      action="/api/contact"
+      data-contact-form
+      data-sending={t.formSending}
+      data-success={t.formSuccess}
+      data-error={`${t.formError} ${site.email}.`}
+      class="js-only grid content-start gap-5 lg:pt-3"
+      data-reveal
+    >
+      <div class="grid gap-1.5">
+        <label for="contact-name" class="font-semibold">{t.formName}</label>
+        <input id="contact-name" name="name" type="text" autocomplete="name" required class="field" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="contact-email" class="font-semibold">{t.formEmail}</label>
+        <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" required class="field" />
+      </div>
+      <div class="grid gap-1.5">
+        <label for="contact-message" class="font-semibold">{t.formMessage}</label>
+        <textarea id="contact-message" name="message" rows="6" required class="field resize-y"></textarea>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn btn-primary" data-magnetic>
           <span data-submit-label>{t.formSubmit}</span>
         </button>
-
-        <p data-form-status role="status" aria-live="polite" class="font-mono text-xs data-[state=success]:text-teal data-[state=error]:text-red-400"></p>
-      </form>
-    </div>
-
-    <div class="reveal flex flex-col justify-between gap-10 lg:pt-16">
-      <div class="space-y-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-ink-dim">{t.directLabel}</p>
-        <div class="flex flex-col gap-3 text-lg">
-          <a href={`mailto:${site.email}`} class="link-underline w-fit">{site.email}</a>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="link-underline w-fit">
-            {site.phoneDisplay}
-          </a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="link-underline w-fit">LinkedIn</a>
-          <a href={site.github} target="_blank" rel="noopener noreferrer" class="link-underline w-fit">GitHub</a>
-        </div>
       </div>
-
-      <div class="space-y-3 border-t border-line/60 pt-6">
-        <p class="font-mono text-xs uppercase tracking-wider text-ink-dim">{t.resumeLabel}</p>
-        <div class="flex gap-3">
-          <a href={site.resumePt} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{t.resumePt}</a>
-          <a href={site.resumeEn} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{t.resumeEn}</a>
-        </div>
-      </div>
-    </div>
+      <p data-form-status role="status" aria-live="polite" class="form-status min-h-[1lh] text-small"></p>
+    </form>
   </div>
 </section>
+
+<style>
+  .form-status[data-state="success"] {
+    color: var(--color-signal);
+    font-weight: 600;
+  }
+
+  .form-status[data-state="error"] {
+    color: var(--color-danger);
+    font-weight: 600;
+  }
+</style>

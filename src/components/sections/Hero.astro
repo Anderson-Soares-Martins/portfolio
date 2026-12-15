@@ -1,89 +1,276 @@
 ---
-import { hero } from "../../content/hero";
+import { hero } from "../../content/home";
+import { site, type Locale } from "../../content/site";
 
-const locale = (Astro.currentLocale ?? "pt") as "pt" | "en";
+const locale = (Astro.currentLocale ?? "pt") as Locale;
 const t = hero[locale];
+const resumeHref = locale === "pt" ? site.resumePt : site.resumeEn;
 ---
 
-<section id="hero" class="relative flex min-h-[92vh] items-center overflow-hidden pt-16 sm:pt-20">
-  <div class="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+<section id="hero" class="hero band" data-hero data-dust-host>
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-glow" data-hero-glow></div>
+    <div class="hero-layer">
+      <svg class="hero-arcs" data-hero-arcs viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="arc-a" x1="520" y1="0" x2="1600" y2="520" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#e2a06a" stop-opacity="0" />
+            <stop offset="0.3" stop-color="#d48c56" stop-opacity="0.55" />
+            <stop offset="0.62" stop-color="#f0b47c" stop-opacity="0.95" />
+            <stop offset="1" stop-color="#c27a48" stop-opacity="0.1" />
+          </linearGradient>
+          <linearGradient id="arc-b" x1="380" y1="760" x2="1600" y2="430" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#c27a48" stop-opacity="0" />
+            <stop offset="0.45" stop-color="#c98149" stop-opacity="0.35" />
+            <stop offset="0.8" stop-color="#f6c08a" stop-opacity="1" />
+            <stop offset="1" stop-color="#e09a5e" stop-opacity="0.5" />
+          </linearGradient>
+          <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b8703f" stop-opacity="0.32" />
+            <stop offset="1" stop-color="#b8703f" stop-opacity="0" />
+          </linearGradient>
+          <filter id="arc-blur" x="-10%" y="-50%" width="120%" height="200%">
+            <feGaussianBlur stdDeviation="7" />
+          </filter>
+        </defs>
+        <path class="arc-sheet" d="M560 -20 C 700 250, 1040 420, 1640 520 L 1640 820 C 1200 640, 860 520, 560 -20 Z" fill="url(#sheet)" opacity="0.55" />
+        <g filter="url(#arc-blur)" opacity="0.7">
+          <path class="arc-line" pathLength="1" d="M560 -20 C 700 250, 1040 420, 1640 520" stroke="url(#arc-a)" stroke-width="9" fill="none" />
+          <path class="arc-line arc-line--b" pathLength="1" d="M380 780 C 860 720, 1260 600, 1640 430" stroke="url(#arc-b)" stroke-width="10" fill="none" />
+        </g>
+        <path class="arc-line" pathLength="1" data-dust-path="a" d="M560 -20 C 700 250, 1040 420, 1640 520" stroke="url(#arc-a)" stroke-width="1.6" fill="none" />
+        <path class="arc-line arc-line--b" pathLength="1" data-dust-path="b" d="M380 780 C 860 720, 1260 600, 1640 430" stroke="url(#arc-b)" stroke-width="1.8" fill="none" />
+        <path class="arc-line arc-line--c" pathLength="1" d="M640 -20 C 690 110, 760 210, 880 290" stroke="url(#arc-a)" stroke-width="1" fill="none" opacity="0.45" />
+      </svg>
+      <canvas class="hero-dust" data-dust></canvas>
+    </div>
+  </div>
 
-  <div class="container-page grid items-center gap-14 py-20 lg:grid-cols-[1.15fr_0.85fr]">
-    <div>
-      <p class="reveal section-label">{t.eyebrow}</p>
-
-      <a
-        href="#experience"
-        class="reveal mt-4 inline-flex w-fit items-center gap-2 border border-line px-4 py-1.5 font-mono text-xs text-ink-dim transition-colors duration-200 hover:border-amber hover:text-amber"
-      >
-        <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-amber"></span>
-        {t.currentRole}
-      </a>
-
-      <h1 class="reveal mt-6 max-w-3xl text-[2.75rem] leading-[1.05] sm:text-6xl xl:text-[4.5rem]">
-        {t.headline.pre}<em class="headline-accent">{t.headline.accent}</em>{t.headline.post}
+  <div class="container-page hero-inner">
+    <div class="hero-main" data-dust-quiet>
+      <p class="hero-role enter" style="--i: 0"><span class="sr-only">{t.role}</span><span aria-hidden="true" data-scramble>{t.role}</span></p>
+      <h1 class="type-display hero-name mt-4">
+        <span class="line" style="--l: 0"><span>Anderson</span></span>{" "}
+        <span class="line" style="--l: 1"><span>Soares Martins</span></span>
       </h1>
-
-      <p class="reveal mt-6 max-w-xl text-base leading-relaxed text-ink-dim sm:text-lg">
-        {t.subheadline}
-      </p>
-
-      <div class="reveal mt-9 flex flex-wrap items-center gap-4">
-        <a href="#projects" class="btn btn-primary">{t.ctaPrimary}</a>
-        <a href="#contact" class="btn btn-ghost">{t.ctaSecondary}</a>
+      <p class="type-lede enter mt-6 text-ink-2" style="--i: 6">{t.lead}</p>
+      <div class="enter mt-8 flex flex-wrap gap-3" style="--i: 7">
+        <a href="#projects" class="btn btn-primary" data-magnetic>{t.ctaPrimary}</a>
+        <a href={resumeHref} class="btn btn-secondary" data-magnetic download>{t.ctaResume}</a>
       </div>
     </div>
 
-    <div class="reveal" data-terminal data-terminal-config={JSON.stringify(t.terminal)}>
-      <div class="terminal-frame overflow-hidden rounded-xl border border-line bg-surface/70 backdrop-blur-sm">
-        <div class="flex items-center justify-between border-b border-line/70 px-4 py-2.5">
-          <span class="font-mono text-[0.65rem] text-ink-dim">{t.terminal.prompt}</span>
-          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber" aria-hidden="true"></span>
-        </div>
-        <div
-          class="terminal-output space-y-1 overflow-y-auto px-4 pt-3 font-mono text-[0.75rem] leading-relaxed sm:text-xs"
-          data-terminal-output
-          aria-live="polite"
-        >
-        </div>
-        <div class="flex items-center gap-2 px-4 pb-3.5 pt-1.5 font-mono text-[0.75rem] sm:text-xs">
-          <span class="text-amber">&gt;</span>
-          <input
-            type="text"
-            data-terminal-input
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder={t.terminal.placeholder}
-            class="w-full bg-transparent text-ink outline-none placeholder:text-ink-dim/50"
-          />
-        </div>
-      </div>
-      <p class="mt-3 text-right font-mono text-[0.65rem] text-ink-dim/60">{t.terminal.caption}</p>
+    <div class="hero-side enter" style="--i: 9" data-dust-quiet>
+      <dl class="hero-facts">
+        {
+          t.facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-small">
+        <li><a href={site.linkedin} class="link" rel="noopener noreferrer" target="_blank">LinkedIn</a></li>
+        <li><a href={site.github} class="link" rel="noopener noreferrer" target="_blank">GitHub</a></li>
+        <li><a href={`mailto:${site.email}`} class="link">E-mail</a></li>
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
-  .hero-grid {
-    background-image: radial-gradient(circle, var(--color-line) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent 75%);
-    opacity: 0.6;
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-rule);
   }
 
-  .headline-accent {
-    font-style: italic;
-    font-variation-settings: "SOFT" 60, "WONK" 1, "opsz" 90;
-    color: var(--color-amber);
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(100deg, #16181b 0%, #191715 38%, #241a13 68%, #2f1e12 100%);
   }
 
-  .terminal-output {
-    min-height: 9.5rem;
-    max-height: 13rem;
+  .hero-glow {
+    position: absolute;
+    inset: -12%;
+    background:
+      radial-gradient(ellipse 34% 30% at 82% 76%, rgb(232 160 102 / 0.4), transparent 70%),
+      radial-gradient(ellipse 60% 55% at 80% 70%, rgb(196 122 70 / 0.3), transparent 72%),
+      radial-gradient(ellipse 45% 70% at 60% 10%, rgb(120 70 38 / 0.22), transparent 70%);
+    transform: translate3d(calc(var(--px, 0) * 36px), calc(var(--py, 0) * 24px), 0);
+    transition: transform 900ms var(--ease-out-quart);
+    will-change: transform;
   }
-  .terminal-output :global(p) {
-    white-space: pre-wrap;
-    word-break: break-word;
+
+  .hero-layer {
+    position: absolute;
+    inset: -4%;
+    transform: translate3d(calc(var(--px, 0) * -22px), calc(var(--py, 0) * -14px), 0);
+    transition: transform 900ms var(--ease-out-quart);
+    will-change: transform;
+  }
+
+  .hero-arcs,
+  .hero-dust {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-dust {
+    opacity: 0;
+    transition: opacity 1200ms ease 600ms;
+  }
+
+  :global(.hero-dust[data-ready]) {
+    opacity: 1;
+  }
+
+  .hero-name .line {
+    display: block;
+    overflow-x: visible;
+    overflow-y: clip;
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+  }
+
+  .hero-name .line > span {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-name .line > span {
+      animation: line-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(120ms + var(--l) * 120ms);
+    }
+
+    .arc-line {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: arc-draw 2200ms cubic-bezier(0.65, 0, 0.35, 1) 150ms forwards;
+    }
+
+    .arc-line--b {
+      animation-delay: 450ms;
+    }
+
+    .arc-line--c {
+      animation-delay: 900ms;
+    }
+
+    .arc-sheet {
+      animation: sheet-in 2400ms ease 500ms both;
+    }
+  }
+
+  @keyframes line-rise {
+    from {
+      transform: translate3d(0, 108%, 0) rotate(2deg);
+    }
+  }
+
+  @keyframes arc-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .hero-inner {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+    padding-top: clamp(3.5rem, 2rem + 6vw, 7rem);
+    padding-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 4rem;
+      min-height: min(44rem, calc(100svh - 4rem));
+    }
+  }
+
+  .hero-role {
+    font-weight: 650;
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-signal);
+  }
+
+  @media (min-width: 64rem) {
+    .hero-side {
+      --dust-quiet: off;
+      padding: 0.5rem 1.5rem 1.4rem;
+      border: 1px solid var(--color-rule);
+      border-radius: 0.9rem;
+      background: rgb(20 18 17 / 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-facts > div:first-child {
+      border-top: 0;
+    }
+  }
+
+  .hero-facts > div {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .hero-facts > div:last-child {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .hero-facts dt {
+    font-size: 0.9rem;
+    color: var(--color-ink-2);
+  }
+
+  .hero-facts dd {
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 63.99rem) {
+    .hero-glow {
+      background:
+        radial-gradient(ellipse 70% 32% at 85% 88%, rgb(232 160 102 / 0.34), transparent 70%),
+        radial-gradient(ellipse 90% 45% at 80% 85%, rgb(196 122 70 / 0.26), transparent 72%);
+    }
+
+    .hero-arcs {
+      opacity: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-glow,
+    .hero-layer {
+      transform: none;
+      transition: none;
+    }
+
+    .hero-dust {
+      transition: none;
+    }
   }
 </style>

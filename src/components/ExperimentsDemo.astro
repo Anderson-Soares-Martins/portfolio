@@ -1,0 +1,234 @@
+---
+import { experimentsDemo } from "../content/demos";
+import type { Locale } from "../content/site";
+
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const t = experimentsDemo[locale];
+---
+
+<figure class="experiments" data-experiments>
+  <figcaption class="experiments-head">
+    <span class="font-bold">{t.title}</span>
+    <span class="js-only text-small text-ink-2">{t.hint}</span>
+  </figcaption>
+
+  <div class="js-only exp-tabs" role="tablist" aria-label={t.tablistLabel} data-exp-tablist>
+    {
+      t.items.map((item, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`exp-tab-${item.id}`}
+          aria-controls={`exp-panel-${item.id}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          class="exp-tab"
+          data-exp-tab
+        >
+          {item.id}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="exp-panels">
+    {
+      t.items.map((item) => {
+        const max = Math.max(...item.bars.map((bar) => bar.value));
+        return (
+          <section id={`exp-panel-${item.id}`} class="exp-panel" data-exp-panel aria-labelledby={`exp-q-${item.id}`}>
+            <p class="eyebrow">{item.id}</p>
+            <h4 id={`exp-q-${item.id}`} class="exp-question">
+              {item.question}
+            </h4>
+            <dl class="exp-text">
+              <div>
+                <dt>{t.resultLabel}</dt>
+                <dd>{item.result}</dd>
+              </div>
+              <div>
+                <dt>{t.decisionLabel}</dt>
+                <dd class="font-semibold">{item.decision}</dd>
+              </div>
+            </dl>
+            <p class="mt-5 text-small text-ink-2">{item.metric}</p>
+            <ul class="exp-bars">
+              {item.bars.map((bar) => (
+                <li class:list={["exp-bar", { "exp-bar--chosen": bar.chosen }]}>
+                  <span class="exp-bar-label">
+                    {bar.label}
+                    {bar.chosen && <span class="exp-chosen">{t.chosenLabel}</span>}
+                  </span>
+                  <span class="exp-track" aria-hidden="true">
+                    <span class="exp-fill" style={`--w: ${Math.max(0.012, bar.value / max)}`} />
+                  </span>
+                  <span class="exp-value">{bar.display}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <p class="mt-5 text-small text-ink-2">{t.caption}</p>
+</figure>
+
+<style>
+  .experiments {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.75rem;
+    background: var(--color-paper-2);
+  }
+
+  .experiments-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .exp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .exp-tab {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-2);
+    transition:
+      background-color 160ms var(--ease-out-quart),
+      color 160ms var(--ease-out-quart),
+      border-color 160ms var(--ease-out-quart);
+  }
+
+  .exp-tab:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink-2);
+  }
+
+  .exp-tab[aria-selected="true"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .exp-panels {
+    display: grid;
+    gap: 2rem;
+    margin-top: 1.25rem;
+  }
+
+  .exp-panel {
+    padding: 1.1rem 1.2rem 1.3rem;
+    border-radius: 0.6rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+  }
+
+  .exp-question {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.8rem);
+    line-height: 1.1;
+  }
+
+  .exp-text {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .exp-text dt {
+    font-size: 0.85rem;
+    color: var(--color-ink-2);
+  }
+
+  .exp-bars {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  .exp-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+  }
+
+  .exp-bar-label {
+    font-size: 0.92rem;
+  }
+
+  .exp-chosen {
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-signal);
+    color: var(--color-signal-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    vertical-align: 0.1em;
+  }
+
+  .exp-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--color-paper-2);
+    overflow: hidden;
+  }
+
+  .exp-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: var(--color-rule-strong);
+    transform-origin: left center;
+    transform: scaleX(var(--w));
+    transition: transform 520ms var(--ease-out-quart);
+  }
+
+  .exp-bar--chosen .exp-fill {
+    background: var(--color-signal);
+  }
+
+  .exp-value {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exp-panel[data-entering] .exp-fill {
+    transform: scaleX(0);
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exp-tab,
+    .exp-fill {
+      transition: none;
+    }
+
+    .exp-panel[data-entering] .exp-fill {
+      transform: scaleX(var(--w));
+    }
+  }
+</style>

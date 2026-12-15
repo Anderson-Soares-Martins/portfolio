@@ -1,0 +1,650 @@
+---
+import { Image, getImage } from "astro:assets";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import DuckDemo from "../DuckDemo.astro";
+import { work } from "../../content/home";
+import { cases } from "../../content/cases";
+import { projectFilters, projects } from "../../content/projects";
+import type { Locale } from "../../content/site";
+
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const t = work[locale];
+const filters = projectFilters[locale];
+const caseHref = (slug: string) => getRelativeLocaleUrl(locale, `cases/${slug}`);
+
+const items = await Promise.all(
+  projects[locale].map(async (project) => {
+    const study = project.caseSlug ? cases[locale][project.caseSlug] : null;
+    return {
+      ...project,
+      name: study?.name ?? project.name ?? "",
+      label: study?.role ?? project.kind ?? "",
+      period: study?.period ?? project.year ?? "",
+      summary: study?.summary ?? project.summary ?? "",
+      highlight: study?.highlight ?? null,
+      href: project.caseSlug ? caseHref(project.caseSlug) : null,
+      full: project.image && project.layout === "thumb" ? await getImage({ src: project.image, width: 1600, format: "webp" }) : null
+    };
+  })
+);
+
+const imageWidth = { feature: 1200, wide: 1000, duck: 900, thumb: 640 } as Record<string, number>;
+---
+
+<section id="projects" aria-labelledby="projects-heading" class="py-16 sm:py-24">
+  <div class="container-page">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+      <h2 id="projects-heading" class="type-section" data-reveal="heading">{t.heading}</h2>
+      <p class="prose-measure text-ink-2" data-reveal>{t.intro}</p>
+    </div>
+
+    <div class="js-only mt-10 flex flex-wrap items-center justify-between gap-4" data-reveal>
+      <div class="filters" role="group" aria-label={t.filterLabel} data-project-filters>
+        {
+          filters.map((filter, i) => (
+            <button type="button" class="filter-chip" data-filter={filter.id} aria-pressed={i === 0 ? "true" : "false"}>
+              {filter.label}
+            </button>
+          ))
+        }
+      </div>
+      <p class="text-small text-ink-2" aria-live="polite" data-filter-status data-template={t.showing(0, 0).replace(/\d+/g, "#")}>
+        {t.showing(items.length, items.length)}
+      </p>
+    </div>
+
+    <ul class="project-grid mt-8" data-project-grid data-glow-grid data-reveal-group>
+      {
+        items.map((item) => (
+          <li
+            class:list={["tile", `tile--${item.layout}`, { "tile--linked": item.href, band: item.layout === "feature" }]}
+            data-tags={item.tags.join(" ")}
+            data-glow-tile={["feature", "metric", "wide", "duck", "note"].includes(item.layout) ? "" : undefined}
+            data-tilt={item.layout === "feature" ? "" : undefined}
+          >
+            {item.layout === "feature" && (
+              <>
+                <div class="feature-glow" aria-hidden="true" />
+                <div class="feature-text">
+                  <p class="eyebrow">{item.label}</p>
+                  <p class="mt-1 text-small text-ink-2">{item.period}</p>
+                  <h3 class="feature-title">
+                    <a href={item.href} class="tile-link" transition:name={`case-title-${item.caseSlug}`}>
+                      {item.name}
+                    </a>
+                  </h3>
+                  <p class="mt-4 max-w-[46ch]">{item.summary}</p>
+                  <p class="mt-3 max-w-[46ch] font-semibold">{item.highlight}</p>
+                  <span class="tile-cta mt-6" aria-hidden="true">
+                    {t.readCase}
+                    <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M4 10h11M11 5.5 15.5 10 11 14.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="feature-media">
+                  <Image src={item.image!} alt={item.imageAlt ?? ""} width={imageWidth.feature} sizes="(min-width: 64rem) 44rem, 100vw" class="shot" />
+                </div>
+              </>
+            )}
+
+            {item.layout === "metric" && (
+              <>
+                <p class="eyebrow">{item.label}</p>
+                <p class="mt-1 text-small text-ink-2">{item.period}</p>
+                <p class="metric-value">
+                  <span class="sr-only">{item.metric?.value}</span>
+                  <span aria-hidden="true" data-count>{item.metric?.value}</span>
+                </p>
+                <p class="metric-label">{item.metric?.label}</p>
+                <div class="metric-foot">
+                  <h3 class="type-title">
+                    <a href={item.href} class="tile-link" transition:name={`case-title-${item.caseSlug}`}>
+                      {item.name}
+                    </a>
+                  </h3>
+                  <p class="mt-3 text-ink-2">{item.summary}</p>
+                </div>
+              </>
+            )}
+
+            {(item.layout === "wide" || item.layout === "duck") && (
+              <>
+                <div class="tile-media">
+                  <Image src={item.image!} alt={item.imageAlt ?? ""} width={imageWidth[item.layout]} sizes="(min-width: 64rem) 40rem, 100vw" class="shot" />
+                </div>
+                {item.layout === "duck" && (
+                  <div class="duck-floor">
+                    <DuckDemo compact />
+                  </div>
+                )}
+                <div class="tile-body">
+                  <p class="eyebrow">{item.label}</p>
+                  <p class="mt-1 text-small text-ink-2">{item.period}</p>
+                  <h3 class="type-title mt-3">
+                    <a href={item.href} class="tile-link" transition:name={`case-title-${item.caseSlug}`}>
+                      {item.name}
+                    </a>
+                  </h3>
+                  <p class="mt-3">{item.summary}</p>
+                  {item.highlight && <p class="mt-2 font-semibold">{item.highlight}</p>}
+                </div>
+              </>
+            )}
+
+            {item.layout === "compact" && (
+              <>
+                <p class="eyebrow">{item.label}</p>
+                <p class="mt-1 text-small text-ink-2">{item.period}</p>
+                <h3 class="type-title mt-3">
+                  <a href={item.href} class="tile-link" transition:name={`case-title-${item.caseSlug}`}>
+                    {item.name}
+                  </a>
+                </h3>
+                <p class="mt-3">{item.summary}</p>
+                {item.highlight && <p class="mt-2 font-semibold">{item.highlight}</p>}
+              </>
+            )}
+
+            {item.layout === "note" && (
+              <>
+                <p class="eyebrow">
+                  {item.label} <span class="text-ink-2">{item.period}</span>
+                </p>
+                <h3 class="note-title">{item.name}</h3>
+                <p class="mt-2 text-small">{item.summary}</p>
+                <p class="note-stack">{item.stack}</p>
+              </>
+            )}
+
+            {item.layout === "thumb" && item.full && (
+              <>
+                <a
+                  href={item.full.src}
+                  class="thumb"
+                  data-lightbox-trigger
+                  data-caption={item.name}
+                  data-alt={item.imageAlt}
+                  aria-label={`${t.enlarge}: ${item.name}`}
+                >
+                  <Image
+                    src={item.image!}
+                    alt=""
+                    width={imageWidth.thumb}
+                    height={Math.round((imageWidth.thumb * item.image!.height) / item.image!.width)}
+                    class="aspect-[2/1] w-full object-cover object-left-top"
+                  />
+                  <svg class="thumb-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+                <p class="eyebrow mt-4">{item.label}</p>
+                <h3 class="note-title">{item.name}</h3>
+                <p class="mt-2 text-small text-ink-2">{item.summary}</p>
+              </>
+            )}
+
+            {item.href && item.layout !== "feature" && (
+              <span class="tile-cta" aria-hidden="true">
+                {t.readCase}
+                <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M4 10h11M11 5.5 15.5 10 11 14.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            )}
+
+            {item.links && item.links.length > 0 && (
+              <ul class="tile-links">
+                {item.links.map((link) => (
+                  <li>
+                    <a href={link.href} class="link" rel="noopener noreferrer" target="_blank">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <dialog data-lightbox class="lightbox" aria-labelledby="lightbox-caption">
+    <figure class="flex max-h-full flex-col gap-3">
+      <img data-lightbox-img src="" alt="" class="lightbox-img" />
+      <figcaption id="lightbox-caption" data-lightbox-caption class="text-small text-ink-2"></figcaption>
+    </figure>
+    <button type="button" data-lightbox-close class="btn btn-secondary lightbox-close">{t.close}</button>
+  </dialog>
+</section>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-chip {
+    min-height: 2.75rem;
+    padding: 0 1.05rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--color-ink-2);
+    transition:
+      background-color 160ms var(--ease-out-quart),
+      color 160ms var(--ease-out-quart),
+      border-color 160ms var(--ease-out-quart);
+  }
+
+  .filter-chip:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink-2);
+  }
+
+  .filter-chip[aria-pressed="true"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .project-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .project-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      gap: 1.5rem;
+    }
+
+    .tile--feature,
+    .tile--metric,
+    .tile--wide,
+    .tile--duck {
+      grid-column: span 6;
+    }
+
+    .tile--compact,
+    .tile--note,
+    .tile--thumb {
+      grid-column: span 3;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .project-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .tile--feature {
+      grid-column: span 12;
+    }
+
+    .tile--metric {
+      grid-column: span 4;
+    }
+
+    .tile--wide {
+      grid-column: span 8;
+    }
+
+    .tile--duck {
+      grid-column: span 7;
+      grid-row: span 2;
+    }
+
+    .tile--compact {
+      grid-column: span 5;
+    }
+
+    .tile--note,
+    .tile--thumb {
+      grid-column: span 4;
+    }
+
+    .project-grid[data-filtered] > .tile {
+      grid-column: span 6;
+      grid-row: auto;
+    }
+
+    .project-grid[data-filtered] > .tile--feature {
+      grid-column: span 12;
+    }
+
+    .project-grid[data-filtered] > .tile--note,
+    .project-grid[data-filtered] > .tile--thumb {
+      grid-column: span 4;
+    }
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 0.9rem;
+    transition:
+      background-color 180ms var(--ease-out-quart),
+      border-color 180ms var(--ease-out-quart);
+  }
+
+  .tile[hidden] {
+    display: none;
+  }
+
+  .tile-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .tile-link:focus-visible {
+    outline: none;
+  }
+
+  .tile--linked:has(.tile-link:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .tile-links,
+  .duck-floor {
+    position: relative;
+    z-index: 2;
+  }
+
+  .tile-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-weight: 650;
+    font-size: 0.95rem;
+    color: var(--color-signal);
+    white-space: nowrap;
+  }
+
+  .tile--linked:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .tile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .tile--feature {
+    display: grid;
+    overflow: hidden;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 64rem) {
+    .tile--feature {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: center;
+    }
+  }
+
+  .feature-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 45% 60% at 78% 60%, rgb(214 140 86 / 0.34), transparent 70%),
+      linear-gradient(100deg, #16181b 0%, #1c1714 55%, #2a1b12 100%);
+    pointer-events: none;
+  }
+
+  .feature-text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+  }
+
+  .feature-title {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 1.8rem + 3.4vw, 4.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.012em;
+  }
+
+  .feature-media {
+    position: relative;
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .feature-media {
+      padding: 2.5rem 0 2.5rem 0;
+      transform: translateX(2rem);
+    }
+  }
+
+  .feature-media .shot {
+    aspect-ratio: 16 / 10;
+    border-radius: 0.6rem;
+    border: 1px solid var(--color-rule-strong);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+    transition: transform 400ms var(--ease-out-quart);
+  }
+
+  .tile--feature:hover .feature-media .shot {
+    transform: perspective(1400px) rotateX(calc(var(--ty, 0) * -4deg)) rotateY(calc(var(--tx, 0) * 6deg)) translateY(-4px);
+  }
+
+  .tile--metric {
+    padding: 1.6rem;
+    background: var(--color-paper-2);
+  }
+
+  .metric-value {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 3rem + 3vw, 5.5rem);
+    line-height: 0.85;
+    color: var(--color-signal);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-label {
+    margin-top: 0.6rem;
+    max-width: 24ch;
+    font-weight: 600;
+  }
+
+  .metric-foot {
+    margin-top: auto;
+    padding-top: 2rem;
+  }
+
+  .tile--metric > .tile-cta {
+    margin-top: 0;
+  }
+
+  .tile--wide,
+  .tile--duck {
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+
+  .tile-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-paper-2);
+  }
+
+  .tile--wide .tile-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .tile--duck .tile-media {
+    aspect-ratio: 16 / 11;
+  }
+
+  .tile-media .shot {
+    transition: transform 500ms var(--ease-out-quart);
+  }
+
+  .tile--linked:hover .tile-media .shot {
+    transform: scale(1.025);
+  }
+
+  .duck-floor {
+    padding: 0 1.25rem;
+    border-bottom: 1px dashed var(--color-rule-strong);
+  }
+
+  .tile-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.4rem 1.5rem 0;
+  }
+
+  .tile--wide > .tile-cta,
+  .tile--duck > .tile-cta {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .tile--compact {
+    padding: 1.4rem 0 0;
+    border-top: 2px solid var(--color-ink);
+    border-radius: 0;
+  }
+
+  .tile--compact > .tile-cta {
+    margin-top: 0;
+  }
+
+  .tile--note {
+    padding: 1.4rem;
+    border: 1px dashed var(--color-rule-strong);
+  }
+
+  .note-title {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  .note-stack {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--color-ink-2);
+  }
+
+  .tile--note .tile-links {
+    padding-top: 0.75rem;
+  }
+
+  .tile--wide:hover,
+  .tile--duck:hover {
+    border-color: var(--color-rule-strong);
+  }
+
+  .thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper-2);
+  }
+
+  .thumb-icon {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.45rem;
+    border-radius: 0.4rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out-quart);
+  }
+
+  .thumb:hover .thumb-icon,
+  .thumb:focus-visible .thumb-icon {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .thumb-icon {
+      opacity: 1;
+    }
+  }
+
+  .lightbox {
+    width: min(92vw, 72rem);
+    max-height: 92svh;
+    margin: auto;
+    padding: 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.75rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .lightbox::backdrop {
+    background: var(--color-shade);
+  }
+
+  .lightbox-img {
+    width: 100%;
+    height: auto;
+    max-height: calc(92svh - 8rem);
+    object-fit: contain;
+    border-radius: 0.4rem;
+  }
+
+  .lightbox-close {
+    margin-top: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-chip,
+    .tile,
+    .thumb-icon,
+    .feature-media .shot,
+    .tile-media .shot {
+      transition: none;
+    }
+
+    .tile--linked:hover .arrow,
+    .tile--feature:hover .feature-media .shot,
+    .tile--linked:hover .tile-media .shot {
+      transform: none;
+    }
+  }
+</style>

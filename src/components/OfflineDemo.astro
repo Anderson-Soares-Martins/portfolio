@@ -1,0 +1,79 @@
+---
+import { offlineDemo } from "../content/demos";
+import type { Locale } from "../content/site";
+
+const locale = (Astro.currentLocale ?? "pt") as Locale;
+const t = offlineDemo[locale];
+---
+
+<figure class="demo" data-offline-demo data-copy={JSON.stringify(t)} aria-labelledby="offline-demo-title">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <p id="offline-demo-title" class="text-lg font-bold [font-stretch:88%]">{t.title}</p>
+    <p class="inline-flex items-center gap-2 text-small font-semibold">
+      <span class="conn-dot" data-conn-dot data-online="true" aria-hidden="true"></span>
+      <span data-conn-label>{t.online}</span>
+    </p>
+  </div>
+
+  <div class="js-only mt-5 flex flex-wrap gap-3">
+    <button type="button" class="btn btn-secondary" data-offline-toggle>{t.goOffline}</button>
+    <button type="button" class="btn btn-primary" data-offline-record>{t.record}</button>
+  </div>
+
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <div class="demo-well">
+      <p class="font-semibold">{t.device}</p>
+      <ul class="mt-2 grid gap-1.5 text-small" data-device-list>
+        <li class="flex flex-wrap justify-between gap-x-3">
+          <span>{t.item} 1</span>
+          <span class="item-state" data-synced="true">{t.synced}</span>
+        </li>
+      </ul>
+    </div>
+    <div class="demo-well">
+      <p class="font-semibold">{t.server}</p>
+      <ul class="mt-2 grid gap-1.5 text-small" data-server-list>
+        <li>{t.item} 1</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-offline-live></p>
+  <figcaption class="mt-5 text-small text-ink-2">{t.caption}</figcaption>
+</figure>
+
+<style>
+  .demo {
+    margin-top: 1.75rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-rule);
+  }
+
+  .demo-well {
+    padding: 1rem 1.1rem;
+    border-radius: 0.5rem;
+    background: var(--color-paper-2);
+    min-height: 8.5rem;
+  }
+
+  .conn-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--color-signal);
+  }
+
+  .conn-dot[data-online="false"] {
+    background: transparent;
+    border: 1.5px solid var(--color-danger);
+  }
+
+  .item-state {
+    color: var(--color-signal);
+    font-weight: 600;
+  }
+
+  .item-state[data-synced="false"] {
+    color: var(--color-progress);
+  }
+</style>
